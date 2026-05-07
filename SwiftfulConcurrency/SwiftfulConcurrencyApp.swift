@@ -11,7 +11,7 @@ import SwiftUI
 struct SwiftfulConcurrencyApp: App {
     var body: some Scene {
         WindowGroup {
-            ActorsUI()
+            AsyncStreamUI()
         }
     }
 }

@@ -22,7 +22,7 @@ class MyDataManager {
     private let queue = DispatchQueue(label: "com.MyApp.MyDataManager")
     
     func getRandomData(completionHandler: @escaping (_ title: String?) -> Void) {
-        queue.async {
+        queue.async { // making it thread safe
             self.data.append(UUID().uuidString)
             print(Thread.current)
             completionHandler(self.data.randomElement())
@@ -38,7 +38,7 @@ actor MyActorDataManager {
     // Simulate some data in our app
     var data: [String] = []
     
-    
+    // dont need queue - actor is thread safe
     func getRandomData() -> String? {
         self.data.append(UUID().uuidString)
         print(Thread.current)
@@ -66,11 +66,11 @@ struct HomeView: View {
                 .font(.headline)
         }
         .onAppear {
-            let newString = manager.getSavedData()
+            let newString = manager.getSavedData() // nonisolated function means don't need to await to use - call like normal class
         }
         .onReceive(timer) { _ in
             Task {
-                if let data = await manager.getRandomData() {
+                if let data = await manager.getRandomData() { // data is value stored from function return
                     await MainActor.run {
                         self.text = data
                     }
