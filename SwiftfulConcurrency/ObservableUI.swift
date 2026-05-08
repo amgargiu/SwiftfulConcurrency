@@ -7,9 +7,38 @@
 
 import SwiftUI
 
+
+actor TitleDatabase {
+    func getNewTitle() -> String {
+        "some other updated title"
+    }
+}
+
+@MainActor
+@Observable class ObservableVuewModel {
+    @MainActor var title: String = "Start title!"
+    @ObservationIgnored let database =  TitleDatabase()
+    
+    func updateTitle() async {
+        self.title = await database.getNewTitle()
+        print(Thread.current)
+    }
+    
+    
+}
+
+
+
 struct ObservableUI: View {
+    
+    @State private var vm = ObservableVuewModel()
+    
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Text(vm.title)
+            .task {
+                await vm.updateTitle()
+            }
     }
 }
 
